@@ -21,7 +21,7 @@ export const Footer: React.FC<FooterProps> = ({ currentLocale }) => {
           <div className="lg:col-span-5 space-y-4">
             <div className="flex items-center gap-3">
               <img
-                src="/icon.svg"
+                src="/logo.svg"
                 alt="AlfaCare Animal Clinic Logo"
                 className="w-8 h-8"
               />

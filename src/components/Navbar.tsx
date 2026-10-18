@@ -53,7 +53,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentLocale, onLocaleChange })
         {/* Brand Logo - Standalone Paw & Pulse without dark box */}
         <a href="#" className="flex items-center gap-2 sm:gap-2.5 group shrink-0">
           <img
-            src="/icon.svg"
+            src="/logo.svg"
             alt="AlfaCare Animal Clinic Logo"
             className="w-8 h-8 sm:w-8.5 sm:h-8.5 group-hover:scale-105 transition-transform"
           />
