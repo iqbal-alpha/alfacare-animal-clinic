@@ -9,15 +9,21 @@ async function waitForAllImages(page) {
     const imgs = Array.from(document.querySelectorAll('img'));
     await Promise.all(
       imgs.map(async (img) => {
+        const rect = img.getBoundingClientRect();
+        const isVisible = rect.top < window.innerHeight + 300 && rect.bottom > -300 && rect.width > 0;
+        if (!isVisible && img.loading === 'lazy') return;
         if (!img.complete || img.naturalWidth === 0) {
           await new Promise((resolve) => {
             img.addEventListener('load', resolve, { once: true });
             img.addEventListener('error', resolve, { once: true });
-            setTimeout(resolve, 6000);
+            setTimeout(resolve, 5000);
           });
         }
-        if (img.decode) {
-          await img.decode().catch(() => {});
+        if (img.decode && img.naturalWidth > 0) {
+          await Promise.race([
+            img.decode().catch(() => {}),
+            new Promise((resolve) => setTimeout(resolve, 1500)),
+          ]);
         }
       })
     );
@@ -76,6 +82,11 @@ async function capture() {
     await new Promise((r) => setTimeout(r, 800));
     await page.evaluate(() => {
       document.querySelectorAll('nextjs-portal').forEach((el) => el.remove());
+    });
+
+    // Disable smooth scrolling globally for deterministic frame captures
+    await page.addStyleTag({
+      content: 'html, * { scroll-behavior: auto !important; }',
     });
 
     // Switch page to English for all documentation and portfolio captures
@@ -148,6 +159,9 @@ async function capture() {
     await mobilePage.close();
 
     // Hide sticky header and floating fixed bar before per-section element captures
+    await page.addStyleTag({
+      content: 'section, footer { scroll-margin-top: 0 !important; }',
+    });
     await page.evaluate(() => {
       document.querySelectorAll('nextjs-portal').forEach((el) => el.remove());
       const header = document.querySelector('header');
@@ -172,19 +186,26 @@ async function capture() {
       const el = await page.$(shot.selector);
       if (!el) continue;
       await page.evaluate((sel) => {
-        document.querySelector(sel)?.scrollIntoView({ behavior: 'instant' });
+        document
+          .querySelector(sel)
+          ?.scrollIntoView({ behavior: 'instant', block: 'start' });
       }, shot.selector);
       if (shot.fillDemo) {
         await page.evaluate(() => {
-          const nameInput = document.querySelector('input[placeholder*="Milo"]');
-          if (nameInput) {
-            nameInput.value = 'Milo (Persian Cat)';
-            nameInput.dispatchEvent(new Event('input', { bubbles: true }));
-          }
+          const inp = document.querySelector('#booking-pet-name');
+          if (inp) inp.focus();
         });
+        await page.type('#booking-pet-name', 'Milo');
+        await page.type('#booking-pet-age', '2 Years');
+        await page.evaluate(() => document.activeElement?.blur?.());
       }
       await waitForAllImages(page);
-      await new Promise((r) => setTimeout(r, 600));
+      await page.evaluate((sel) => {
+        document
+          .querySelector(sel)
+          ?.scrollIntoView({ behavior: 'instant', block: 'start' });
+      }, shot.selector);
+      await new Promise((r) => setTimeout(r, 400));
       await el.screenshot({ path: path.join(outputDir, shot.file) });
     }
 

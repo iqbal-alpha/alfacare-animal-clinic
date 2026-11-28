@@ -6,25 +6,35 @@ import { AppointmentBooking } from '@/types';
 export async function POST(request: Request) {
   try {
     const body: AppointmentBooking = await request.json();
+    const isEn = body.owner?.preferredLocale === 'en';
 
     // Basic Validation
     if (!body.owner?.fullName || !body.owner?.phoneWhatsApp || !body.owner?.email) {
       return NextResponse.json(
-        { success: false, message: 'Data kontak pemilik belum lengkap' },
+        {
+          success: false,
+          message: isEn ? 'Owner contact details are incomplete.' : 'Data kontak pemilik belum lengkap',
+        },
         { status: 400 }
       );
     }
 
     if (!body.pet?.name || !body.pet?.species) {
       return NextResponse.json(
-        { success: false, message: 'Data pasien hewan belum lengkap' },
+        {
+          success: false,
+          message: isEn ? 'Pet patient profile is incomplete.' : 'Data pasien hewan belum lengkap',
+        },
         { status: 400 }
       );
     }
 
     if (!body.appointmentDate || !body.timeSlot || !body.serviceCategory) {
       return NextResponse.json(
-        { success: false, message: 'Data jadwal atau layanan belum lengkap' },
+        {
+          success: false,
+          message: isEn ? 'Appointment schedule or service selection is incomplete.' : 'Data jadwal atau layanan belum lengkap',
+        },
         { status: 400 }
       );
     }
@@ -41,7 +51,6 @@ export async function POST(request: Request) {
         `[Supabase Dispatch Warning] Supabase credentials not found in environment. Mocking successful persistence for code: ${bookingCode}`
       );
 
-      // Still trigger simulated/real email notification
       await sendBookingNotifications({ ...body, bookingCode });
 
       return NextResponse.json({
@@ -49,7 +58,9 @@ export async function POST(request: Request) {
         bookingCode,
         id: `mock-${Date.now()}`,
         isMock: true,
-        message: 'Booking berhasil diterima (Mode Simulasi Lokal: Siap disambungkan ke Supabase)',
+        message: isEn
+          ? 'Booking received (Local simulation mode).'
+          : 'Booking berhasil diterima (Mode Simulasi Lokal: Siap disambungkan ke Supabase)',
       });
     }
 
@@ -77,7 +88,11 @@ export async function POST(request: Request) {
 
       if (ownerError) {
         console.error('[Supabase Error: owners insert]', ownerError);
-        throw new Error(`Gagal menyimpan data pemilik: ${ownerError.message}`);
+        throw new Error(
+          isEn
+            ? `Failed to save owner profile: ${ownerError.message}`
+            : `Gagal menyimpan data pemilik: ${ownerError.message}`
+        );
       }
       ownerId = newOwner.id;
     }
@@ -98,7 +113,11 @@ export async function POST(request: Request) {
 
     if (petError) {
       console.error('[Supabase Error: pets insert]', petError);
-      throw new Error(`Gagal menyimpan data hewan: ${petError.message}`);
+      throw new Error(
+        isEn
+          ? `Failed to save pet patient profile: ${petError.message}`
+          : `Gagal menyimpan data hewan: ${petError.message}`
+      );
     }
 
     // 3. Insert Booking
@@ -124,7 +143,11 @@ export async function POST(request: Request) {
 
     if (bookingError) {
       console.error('[Supabase Error: bookings insert]', bookingError);
-      throw new Error(`Gagal menyimpan reservasi: ${bookingError.message}`);
+      throw new Error(
+        isEn
+          ? `Failed to save appointment reservation: ${bookingError.message}`
+          : `Gagal menyimpan reservasi: ${bookingError.message}`
+      );
     }
 
     // 4. Send Email Notification asynchronously
@@ -139,14 +162,11 @@ export async function POST(request: Request) {
       bookingCode: newBooking.booking_code,
       id: newBooking.id,
       isMock: false,
-      message: 'Booking berhasil tersimpan di Supabase',
+      message: isEn ? 'Appointment booking saved successfully.' : 'Booking berhasil tersimpan di Supabase',
     });
   } catch (error: unknown) {
     const errorMessage = error instanceof Error ? error.message : 'Internal Server Error';
     console.error('[API Route Booking Dispatch Error]', error);
-    return NextResponse.json(
-      { success: false, message: errorMessage },
-      { status: 500 }
-    );
+    return NextResponse.json({ success: false, message: errorMessage }, { status: 500 });
   }
 }

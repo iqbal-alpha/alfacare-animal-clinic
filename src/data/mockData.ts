@@ -336,7 +336,7 @@ export const CASE_STUDIES: CaseStudyItem[] = [
     breed: 'French Bulldog',
     age: '3 Tahun / 3 Years',
     beforeImageUrl: 'https://images.unsplash.com/photo-1583511655857-d19b40a7a54e?auto=format&fit=crop&w=800&q=80',
-    afterImageUrl: 'https://images.unsplash.com/photo-1543466835-00a7907e9de1?auto=format&fit=crop&w=800&q=80',
+    afterImageUrl: '/cases/kopi-after.jpg',
     veterinarianName: 'Drh. Sarah Amalia, M.Si',
     veterinarianTitle: 'Head of Veterinary Dermatology & Allergy',
     recoveryDuration: {
@@ -366,8 +366,8 @@ export const CASE_STUDIES: CaseStudyItem[] = [
     petName: 'Cleo',
     breed: 'Persian Longhair',
     age: '5 Tahun / 5 Years',
-    beforeImageUrl: 'https://images.unsplash.com/photo-1533738363-b7f9aef128ce?auto=format&fit=crop&w=800&q=80',
-    afterImageUrl: 'https://images.unsplash.com/photo-1518791841217-8f162f1e1131?auto=format&fit=crop&w=800&q=80',
+    beforeImageUrl: '/cases/cleo-before.jpg',
+    afterImageUrl: '/cases/cleo-after.jpg',
     veterinarianName: 'Drh. Reno Pratama',
     veterinarianTitle: 'Veterinary Dental & Oral Surgeon',
     recoveryDuration: {
@@ -398,7 +398,7 @@ export const CASE_STUDIES: CaseStudyItem[] = [
     breed: 'Golden Retriever',
     age: '6 Bulan / 6 Months',
     beforeImageUrl: 'https://images.unsplash.com/photo-1552053831-71594a27632d?auto=format&fit=crop&w=800&q=80',
-    afterImageUrl: 'https://images.unsplash.com/photo-1537151625747-768eb6cf92b2?auto=format&fit=crop&w=800&q=80',
+    afterImageUrl: '/cases/max-after.jpg',
     veterinarianName: 'Drh. Sarah Amalia, M.Si',
     veterinarianTitle: 'Critical Care & Infectious Ward Specialist',
     recoveryDuration: {

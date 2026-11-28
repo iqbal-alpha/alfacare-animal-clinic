@@ -27,12 +27,25 @@ interface SupabaseCaseStudyRow {
   rating: number;
 }
 
+const LEGACY_MISMATCHED_IMAGES: Record<string, string> = {
+  'photo-1543466835-00a7907e9de1': '/cases/kopi-after.jpg',
+  'photo-1533738363-b7f9aef128ce': '/cases/cleo-before.jpg',
+  'photo-1518791841217-8f162f1e1131': '/cases/cleo-after.jpg',
+  'photo-1537151625747-768eb6cf92b2': '/cases/max-after.jpg',
+};
+
+function normalizeCaseImageUrl(url: string): string {
+  for (const [legacyId, replacement] of Object.entries(LEGACY_MISMATCHED_IMAGES)) {
+    if (url.includes(legacyId)) return replacement;
+  }
+  return url;
+}
+
 export async function GET() {
   try {
     const supabase = getSupabaseServerClient();
 
     if (!supabase) {
-      // Supabase credentials not set, serve verified local mock data
       return NextResponse.json({
         success: true,
         source: 'mock',
@@ -65,8 +78,8 @@ export async function GET() {
       petName: row.pet_name,
       breed: row.breed || '',
       age: row.age || '',
-      beforeImageUrl: row.before_image_url,
-      afterImageUrl: row.after_image_url,
+      beforeImageUrl: normalizeCaseImageUrl(row.before_image_url),
+      afterImageUrl: normalizeCaseImageUrl(row.after_image_url),
       veterinarianName: row.veterinarian_name,
       veterinarianTitle: row.veterinarian_title || 'Spesialis Medis AlfaCare',
       recoveryDuration: {

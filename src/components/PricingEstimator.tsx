@@ -4,16 +4,8 @@ import React, { useState, useMemo } from 'react';
 import { Locale, Species, WeightClass } from '@/types';
 import { CLINIC_SERVICES } from '@/data/mockData';
 import { DICTIONARY } from '@/data/translations';
-import {
-  Calculator,
-  Check,
-  ArrowRight,
-  AlertTriangle,
-  Sparkles,
-  Cat,
-  Dog,
-  Rabbit,
-} from 'lucide-react';
+import { scrollToSection } from '@/lib/scroll';
+import { Calculator, Check, ArrowRight, AlertTriangle, Sparkles, Cat, Dog, Rabbit } from 'lucide-react';
 
 interface PricingEstimatorProps {
   currentLocale: Locale;
@@ -22,9 +14,14 @@ interface PricingEstimatorProps {
     weightClass: WeightClass;
     serviceCode: string;
     serviceName: string;
+    addonCodes: string[];
+    inpatientDays: number;
+    emergencyActive: boolean;
     estimatedCostIdr: number;
   }) => void;
 }
+
+type EstimatorGroup = 'ALL' | 'CONSULT' | 'CARE' | 'SURGERY';
 
 export const PricingEstimator: React.FC<PricingEstimatorProps> = ({ currentLocale, onEstimateSelected }) => {
   const t = DICTIONARY[currentLocale].estimator;
@@ -32,6 +29,7 @@ export const PricingEstimator: React.FC<PricingEstimatorProps> = ({ currentLocal
 
   const [selectedSpecies, setSelectedSpecies] = useState<Species>('CAT');
   const [selectedWeight, setSelectedWeight] = useState<WeightClass>('FELINE_STANDARD');
+  const [serviceGroup, setServiceGroup] = useState<EstimatorGroup>('ALL');
   const [selectedServiceCode, setSelectedServiceCode] = useState<string>('VAC-FEL-F3');
   const [inpatientDays, setInpatientDays] = useState<number>(1);
   const [selectedAddonCodes, setSelectedAddonCodes] = useState<string[]>(['LAB-CBC']);
@@ -41,9 +39,19 @@ export const PricingEstimator: React.FC<PricingEstimatorProps> = ({ currentLocal
     return CLINIC_SERVICES.filter((service) => {
       if (service.category === 'ADDON') return false;
       if (service.requiresSpecies && service.requiresSpecies !== selectedSpecies) return false;
+
+      if (serviceGroup === 'CONSULT') {
+        return service.category === 'CONSULTATION' || service.category === 'LAB' || service.category === 'DIAGNOSTIC';
+      }
+      if (serviceGroup === 'CARE') {
+        return service.category === 'VACCINE' || service.category === 'DENTAL';
+      }
+      if (serviceGroup === 'SURGERY') {
+        return service.category === 'STERILIZATION' || service.category === 'INPATIENT';
+      }
       return true;
     });
-  }, [selectedSpecies]);
+  }, [selectedSpecies, serviceGroup]);
 
   const availableAddons = useMemo(() => {
     return CLINIC_SERVICES.filter((s) => s.category === 'ADDON' || s.category === 'LAB');
@@ -74,6 +82,7 @@ export const PricingEstimator: React.FC<PricingEstimatorProps> = ({ currentLocal
 
   const handleSpeciesChange = (species: Species) => {
     setSelectedSpecies(species);
+    setServiceGroup('ALL');
     if (species === 'CAT') {
       setSelectedWeight('FELINE_STANDARD');
       setSelectedServiceCode('VAC-FEL-F3');
@@ -153,13 +162,12 @@ export const PricingEstimator: React.FC<PricingEstimatorProps> = ({ currentLocal
       weightClass: selectedWeight,
       serviceCode: primaryService.code,
       serviceName,
+      addonCodes: selectedAddonCodes,
+      inpatientDays,
+      emergencyActive,
       estimatedCostIdr: calculation.totalIdr,
     });
-
-    const bookingEl = document.getElementById('booking');
-    if (bookingEl) {
-      bookingEl.scrollIntoView({ behavior: 'smooth' });
-    }
+    scrollToSection('booking');
   };
 
   return (
@@ -168,29 +176,20 @@ export const PricingEstimator: React.FC<PricingEstimatorProps> = ({ currentLocal
       className="scroll-mt-24 py-14 sm:py-16 lg:py-20 bg-sanctuary-oat border-b border-sanctuary-border"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Section Header */}
+        {/* Direct Heading Hierarchy */}
         <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-12">
-          <div className="inline-flex items-center gap-2 bg-sanctuary-surface border border-sanctuary-border text-sanctuary-espresso text-xs font-semibold px-3.5 py-1.5 rounded-full mb-3 shadow-sm">
-            <Calculator className="w-3.5 h-3.5 text-clay-600" />
-            <span>{t.badge}</span>
-          </div>
           <h2 className="text-2xl sm:text-3xl lg:text-4xl font-heading font-bold text-sanctuary-espresso tracking-tight">
             {t.title}
           </h2>
-          <p className="mt-2.5 text-sm sm:text-base text-sanctuary-cocoa leading-relaxed">
-            {t.subtitle}
-          </p>
+          <p className="mt-2.5 text-sm sm:text-base text-sanctuary-cocoa leading-relaxed">{t.subtitle}</p>
         </div>
 
-        {/* Interactive Estimator Layout */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
-          {/* Left Column: Parameter Inputs (7 Cols) */}
+          {/* Left Column: Parameter Inputs */}
           <div className="lg:col-span-7 space-y-6 bg-sanctuary-surface p-6 sm:p-8 rounded-3xl border border-sanctuary-border shadow-sm">
-            {/* Step 1: Species Selector */}
+            {/* 1. Species Selector */}
             <div>
-              <label className="block text-sm font-semibold text-sanctuary-espresso mb-3">
-                {t.selectSpecies}
-              </label>
+              <span className="block text-sm font-semibold text-sanctuary-espresso mb-3">{t.selectSpecies}</span>
               <div className="grid grid-cols-3 gap-3">
                 {[
                   { id: 'CAT' as Species, labelId: 'Kucing', labelEn: 'Cat', icon: Cat },
@@ -204,39 +203,29 @@ export const PricingEstimator: React.FC<PricingEstimatorProps> = ({ currentLocal
                       key={item.id}
                       type="button"
                       onClick={() => handleSpeciesChange(item.id)}
-                      className={`flex flex-col items-center justify-center p-4 rounded-2xl border transition-all text-center active:scale-[0.98] cursor-pointer ${
+                      className={`min-h-[84px] flex flex-col items-center justify-center p-4 rounded-2xl border transition-all text-center active:scale-[0.98] cursor-pointer ${
                         isSelected
                           ? 'border-clay-600 bg-clay-100 text-clay-800 font-semibold shadow-sm ring-1 ring-clay-600'
                           : 'border-sanctuary-border bg-sanctuary-canvas text-sanctuary-espresso hover:border-sanctuary-border-strong'
                       }`}
                     >
-                      <div
-                        className={`w-10 h-10 rounded-xl mb-2 flex items-center justify-center transition-colors ${
-                          isSelected
-                            ? 'bg-sanctuary-surface text-clay-600 border border-sanctuary-border'
-                            : 'bg-sanctuary-surface text-sanctuary-cocoa border border-sanctuary-border'
-                        }`}
-                      >
-                        <IconComp className="w-5 h-5" />
+                      <div className="w-10 h-10 rounded-xl mb-2 flex items-center justify-center bg-sanctuary-surface text-clay-800 border border-sanctuary-border">
+                        <IconComp className="w-5 h-5" aria-hidden="true" />
                       </div>
-                      <span className="text-xs font-semibold">
-                        {isId ? item.labelId : item.labelEn}
-                      </span>
+                      <span className="text-xs font-semibold">{isId ? item.labelId : item.labelEn}</span>
                     </button>
                   );
                 })}
               </div>
             </div>
 
-            {/* Step 2: Weight Category */}
+            {/* 2. Weight Category */}
             {selectedSpecies === 'DOG' ? (
               <div>
                 <div className="flex items-center justify-between mb-2">
-                  <label className="block text-sm font-semibold text-sanctuary-espresso">
-                    {t.selectWeight}
-                  </label>
-                  <span className="text-xs text-clay-600 font-semibold tabular-nums">
-                    Multiplier: {weightMultiplier}x
+                  <span className="block text-sm font-semibold text-sanctuary-espresso">{t.selectWeight}</span>
+                  <span className="text-xs text-clay-800 font-semibold tabular-nums">
+                    {t.multiplierLabel} {weightMultiplier}x
                   </span>
                 </div>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
@@ -250,50 +239,70 @@ export const PricingEstimator: React.FC<PricingEstimatorProps> = ({ currentLocal
                       key={w.id}
                       type="button"
                       onClick={() => setSelectedWeight(w.id)}
-                      className={`p-3 rounded-xl border text-xs font-semibold transition-all text-center ${
+                      className={`min-h-[56px] p-3 rounded-xl border text-xs font-semibold transition-all text-center ${
                         selectedWeight === w.id
                           ? 'border-clay-600 bg-clay-100 text-clay-800 shadow-sm'
                           : 'border-sanctuary-border bg-sanctuary-canvas text-sanctuary-espresso hover:border-sanctuary-border-strong'
                       }`}
                     >
                       <div className="font-semibold">{w.label}</div>
-                      <div className="text-sanctuary-cocoa text-[10px] mt-0.5 tabular-nums">
+                      <div className="text-sanctuary-cocoa text-[11px] mt-0.5 tabular-nums">
                         {isId ? 'Faktor:' : 'Factor:'} {w.mult}
                       </div>
                     </button>
                   ))}
                 </div>
-                <p className="text-[11px] text-sanctuary-cocoa mt-2">{t.weightNotice}</p>
+                <p className="text-xs text-sanctuary-cocoa mt-2">{t.weightNotice}</p>
               </div>
             ) : (
-              <div className="p-3 bg-sanctuary-canvas rounded-xl border border-sanctuary-border text-xs text-sanctuary-cocoa flex items-center gap-2">
+              <div className="p-3.5 bg-sanctuary-canvas rounded-xl text-xs text-sanctuary-cocoa flex items-center gap-2">
                 <span className="font-semibold text-sanctuary-espresso">{t.flatRateLabel}</span>
                 <span>{t.flatRateValue}</span>
               </div>
             )}
 
-            {/* Step 3: Primary Medical Service Selector */}
+            {/* 3. Primary Medical Service Selector (Grouped in <= 4 Tabs to Prevent Choice Overload) */}
             <div>
-              <label className="block text-sm font-semibold text-sanctuary-espresso mb-2.5">
-                {t.selectService}
-              </label>
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+                <span className="block text-sm font-semibold text-sanctuary-espresso">{t.selectService}</span>
+                <div className="flex flex-wrap gap-1.5">
+                  {[
+                    { id: 'ALL' as EstimatorGroup, label: t.categoryAll },
+                    { id: 'CONSULT' as EstimatorGroup, label: t.categoryConsult },
+                    { id: 'CARE' as EstimatorGroup, label: t.categoryCare },
+                    { id: 'SURGERY' as EstimatorGroup, label: t.categorySurgery },
+                  ].map((grp) => (
+                    <button
+                      key={grp.id}
+                      type="button"
+                      onClick={() => setServiceGroup(grp.id)}
+                      className={`min-h-[34px] text-[11px] font-semibold px-3 py-1 rounded-full border transition ${
+                        serviceGroup === grp.id
+                          ? 'bg-clay-100 text-clay-800 border-clay-600'
+                          : 'bg-sanctuary-canvas text-sanctuary-cocoa border-sanctuary-border hover:border-sanctuary-border-strong'
+                      }`}
+                    >
+                      {grp.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
               <div className="space-y-2 max-h-72 overflow-y-auto pr-1">
                 {availableServices.map((service) => {
                   const isSelected = selectedServiceCode === service.code;
                   const name = isId ? service.nameId : service.nameEn;
                   const desc = isId ? service.descriptionId : service.descriptionEn;
-                  const basePriceFormatted = formatCurrency(
-                    isId ? service.basePriceIdr : service.basePriceUsd
-                  );
+                  const basePriceFormatted = formatCurrency(isId ? service.basePriceIdr : service.basePriceUsd);
 
                   return (
                     <button
                       key={service.code}
                       type="button"
                       onClick={() => setSelectedServiceCode(service.code)}
-                      className={`w-full text-left p-3.5 rounded-xl border transition-all cursor-pointer flex items-center justify-between gap-3 ${
+                      className={`w-full min-h-[60px] text-left p-3.5 rounded-xl border transition-all cursor-pointer flex items-center justify-between gap-3 ${
                         isSelected
-                          ? 'border-sanctuary-border-strong bg-clay-50 shadow-sm ring-1 ring-clay-600/30'
+                          ? 'border-clay-600 bg-clay-50 shadow-sm'
                           : 'border-sanctuary-border bg-sanctuary-surface hover:border-sanctuary-border-strong'
                       }`}
                     >
@@ -305,21 +314,19 @@ export const PricingEstimator: React.FC<PricingEstimatorProps> = ({ currentLocal
                               : 'border-sanctuary-border-strong bg-sanctuary-surface'
                           }`}
                         >
-                          {isSelected && <Check className="w-3 h-3 stroke-[3]" />}
+                          {isSelected && <Check className="w-3 h-3 stroke-[3]" aria-hidden="true" />}
                         </div>
                         <div>
                           <p className="text-xs sm:text-sm font-semibold text-sanctuary-espresso">{name}</p>
-                          <p className="text-[11px] text-sanctuary-cocoa mt-0.5 line-clamp-1">{desc}</p>
+                          <p className="text-xs text-sanctuary-cocoa mt-0.5 line-clamp-1">{desc}</p>
                         </div>
                       </div>
                       <div className="text-right shrink-0">
-                        <span className="text-xs sm:text-sm font-bold text-clay-600 font-heading tabular-nums">
+                        <span className="text-xs sm:text-sm font-bold text-clay-800 font-heading tabular-nums">
                           {basePriceFormatted}
                         </span>
                         {service.appliesWeightMultiplier && selectedSpecies === 'DOG' && (
-                          <span className="block text-[10px] text-bronze-700 font-semibold">
-                            {t.weightBadge}
-                          </span>
+                          <span className="block text-[11px] text-bronze-700 font-semibold">{t.weightBadge}</span>
                         )}
                       </div>
                     </button>
@@ -327,25 +334,27 @@ export const PricingEstimator: React.FC<PricingEstimatorProps> = ({ currentLocal
                 })}
               </div>
 
-              {/* Inpatient Days Slider */}
+              {/* Inpatient Days Slider (Proper Labelled Input) */}
               {primaryService.category === 'INPATIENT' && (
-                <div className="mt-4 p-4 rounded-xl bg-sanctuary-canvas border border-sanctuary-border">
+                <div className="mt-4 p-4 rounded-xl bg-sanctuary-canvas">
                   <div className="flex justify-between items-center text-xs font-semibold text-sanctuary-espresso mb-2">
-                    <span>{t.inpatientDurationLabel}</span>
-                    <span className="text-clay-600 text-sm font-bold tabular-nums">
+                    <label htmlFor="estimator-inpatient-days">{t.inpatientDurationLabel}</label>
+                    <span className="text-clay-800 text-sm font-bold tabular-nums">
                       {inpatientDays} {t.inpatientDayUnit}
                     </span>
                   </div>
                   <input
+                    id="estimator-inpatient-days"
                     type="range"
                     min="1"
                     max="7"
                     step="1"
                     value={inpatientDays}
+                    aria-valuetext={`${inpatientDays} ${t.inpatientDayUnit}`}
                     onChange={(e) => setInpatientDays(parseInt(e.target.value, 10))}
-                    className="w-full accent-clay-600 cursor-pointer"
+                    className="w-full h-6 accent-clay-600 cursor-pointer"
                   />
-                  <div className="flex justify-between text-[10px] text-sanctuary-cocoa mt-1">
+                  <div className="flex justify-between text-xs text-sanctuary-cocoa mt-1 tabular-nums">
                     <span>1 {t.inpatientDayUnit}</span>
                     <span>3 {t.inpatientDayUnit}</span>
                     <span>7 {t.inpatientDayUnit}</span>
@@ -354,11 +363,9 @@ export const PricingEstimator: React.FC<PricingEstimatorProps> = ({ currentLocal
               )}
             </div>
 
-            {/* Step 4: Add-ons & Diagnostics */}
+            {/* 4. Add-ons & Diagnostics */}
             <div>
-              <label className="block text-sm font-semibold text-sanctuary-espresso mb-2.5">
-                {t.selectAddons}
-              </label>
+              <span className="block text-sm font-semibold text-sanctuary-espresso mb-2.5">{t.selectAddons}</span>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 {availableAddons.map((addon) => {
                   const isChecked = selectedAddonCodes.includes(addon.code);
@@ -370,9 +377,9 @@ export const PricingEstimator: React.FC<PricingEstimatorProps> = ({ currentLocal
                       key={addon.code}
                       type="button"
                       onClick={() => toggleAddon(addon.code)}
-                      className={`p-3 rounded-xl border text-xs cursor-pointer flex items-center justify-between gap-2 transition-all text-left ${
+                      className={`min-h-[48px] p-3 rounded-xl border text-xs cursor-pointer flex items-center justify-between gap-2 transition-all text-left ${
                         isChecked
-                          ? 'border-sanctuary-border-strong bg-clay-50 font-semibold'
+                          ? 'border-clay-600 bg-clay-50 font-semibold'
                           : 'border-sanctuary-border bg-sanctuary-surface text-sanctuary-cocoa hover:bg-sanctuary-canvas'
                       }`}
                     >
@@ -384,13 +391,11 @@ export const PricingEstimator: React.FC<PricingEstimatorProps> = ({ currentLocal
                               : 'border-sanctuary-border-strong bg-sanctuary-surface'
                           }`}
                         >
-                          {isChecked && <Check className="w-3 h-3 stroke-[3]" />}
+                          {isChecked && <Check className="w-3 h-3 stroke-[3]" aria-hidden="true" />}
                         </div>
-                        <span className="text-[11px] text-sanctuary-espresso truncate">{name}</span>
+                        <span className="text-xs text-sanctuary-espresso truncate">{name}</span>
                       </div>
-                      <span className="font-semibold text-clay-600 text-[11px] shrink-0 tabular-nums">
-                        {price}
-                      </span>
+                      <span className="font-semibold text-clay-800 text-xs shrink-0 tabular-nums">{price}</span>
                     </button>
                   );
                 })}
@@ -399,17 +404,21 @@ export const PricingEstimator: React.FC<PricingEstimatorProps> = ({ currentLocal
 
             {/* Emergency Surcharge Toggle */}
             <div className="pt-2 border-t border-sanctuary-border">
-              <label className="flex items-center justify-between p-3.5 rounded-2xl bg-coral-50 border border-coral-200 cursor-pointer gap-3">
+              <label
+                htmlFor="estimator-emergency-toggle"
+                className="min-h-[56px] flex items-center justify-between p-3.5 rounded-2xl bg-coral-50 border border-coral-200 cursor-pointer gap-3"
+              >
                 <div className="flex items-center gap-3">
                   <input
+                    id="estimator-emergency-toggle"
                     type="checkbox"
                     checked={emergencyActive}
                     onChange={(e) => setEmergencyActive(e.target.checked)}
-                    className="w-4 h-4 rounded text-coral-600 focus:ring-coral-600 accent-coral-600 cursor-pointer"
+                    className="w-5 h-5 rounded text-coral-600 focus:ring-coral-600 accent-coral-600 cursor-pointer shrink-0"
                   />
                   <div className="text-xs">
                     <span className="font-semibold text-coral-800 block">{t.emergencyToggle}</span>
-                    <span className="text-[11px] text-coral-800/80">{t.emergencyHoursNote}</span>
+                    <span className="text-xs text-coral-800">{t.emergencyHoursNote}</span>
                   </div>
                 </div>
                 <span className="text-xs font-bold text-coral-800 shrink-0 tabular-nums">
@@ -419,27 +428,26 @@ export const PricingEstimator: React.FC<PricingEstimatorProps> = ({ currentLocal
             </div>
           </div>
 
-          {/* Right Column: Live Calculation Summary Card (5 Cols Sticky, z-20) */}
+          {/* Right Column: Flat Border-Free Breakdown Summary (Sticky, z-20) */}
           <div className="lg:col-span-5 lg:sticky lg:top-24 z-20">
-            <div className="bg-sanctuary-surface text-sanctuary-espresso p-6 sm:p-7 rounded-3xl shadow-sm border border-sanctuary-border-strong space-y-6">
+            <div className="bg-sanctuary-surface text-sanctuary-espresso p-6 sm:p-7 rounded-3xl shadow-sm border border-sanctuary-border-strong space-y-5">
               <div className="flex items-center justify-between border-b border-sanctuary-border pb-4 gap-2">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-8 h-8 rounded-xl bg-clay-50 text-clay-600 border border-sanctuary-border flex items-center justify-center shrink-0">
-                    <Sparkles className="w-4 h-4" />
+                  <div className="w-8 h-8 rounded-xl bg-clay-50 text-clay-800 flex items-center justify-center shrink-0">
+                    <Sparkles className="w-4 h-4" aria-hidden="true" />
                   </div>
                   <h3 className="font-heading font-bold text-lg text-sanctuary-espresso">{t.breakdownTitle}</h3>
                 </div>
-                <span className="text-[11px] font-semibold text-sanctuary-cocoa bg-sanctuary-oat border border-sanctuary-border px-2.5 py-1 rounded-full shrink-0">
-                  AlfaCare Benchmark
+                <span className="text-xs font-semibold text-sanctuary-cocoa bg-sanctuary-oat px-2.5 py-1 rounded-full shrink-0">
+                  {t.benchmarkLabel}
                 </span>
               </div>
 
-              {/* Breakdown Items */}
               <div className="space-y-3.5 text-xs">
                 <div className="flex justify-between items-start text-sanctuary-cocoa gap-3">
                   <div>
                     <span className="block font-semibold text-sanctuary-espresso">{t.baseFee}</span>
-                    <span className="text-[11px] text-clay-600 font-medium">
+                    <span className="text-xs text-clay-800 font-medium">
                       {isId ? primaryService.nameId : primaryService.nameEn}
                     </span>
                   </div>
@@ -451,14 +459,14 @@ export const PricingEstimator: React.FC<PricingEstimatorProps> = ({ currentLocal
                 {primaryService.appliesWeightMultiplier && selectedSpecies === 'DOG' && (
                   <div className="flex justify-between items-center text-sanctuary-cocoa">
                     <span className="font-medium">{t.weightMultiplierLabel}</span>
-                    <span className="font-bold text-clay-600 tabular-nums">{weightMultiplier}x</span>
+                    <span className="font-bold text-clay-800 tabular-nums">{weightMultiplier}x</span>
                   </div>
                 )}
 
                 {primaryService.category === 'INPATIENT' && (
                   <div className="flex justify-between items-center text-sanctuary-cocoa">
                     <span className="font-medium">{t.inpatientDurationLabel}</span>
-                    <span className="font-bold text-clay-600 tabular-nums">
+                    <span className="font-bold text-clay-800 tabular-nums">
                       {inpatientDays} {t.inpatientDayUnit}
                     </span>
                   </div>
@@ -481,36 +489,32 @@ export const PricingEstimator: React.FC<PricingEstimatorProps> = ({ currentLocal
                 )}
               </div>
 
-              {/* Total Highlight Box */}
-              <div className="bg-sanctuary-apricot p-5 rounded-2xl border border-sanctuary-border text-center">
-                <span className="text-xs text-sanctuary-cocoa font-semibold block mb-1">
-                  {t.totalEstimate}
-                </span>
+              {/* Total Band (Soft Apricot Fill, Zero Nested Border Box) */}
+              <div className="bg-sanctuary-apricot p-5 rounded-2xl text-center" aria-live="polite">
+                <span className="text-xs text-sanctuary-cocoa font-semibold block mb-1">{t.totalEstimate}</span>
                 <div className="text-3xl sm:text-4xl font-heading font-extrabold text-sanctuary-espresso tracking-tight tabular-nums">
                   {formatCurrency(calculation.totalDisplay)}
                 </div>
-                <span className="text-[11px] text-sanctuary-cocoa mt-1.5 block">
-                  {t.zeroHiddenNote}
-                </span>
+                <span className="text-xs text-sanctuary-cocoa mt-1.5 block">{t.zeroHiddenNote}</span>
               </div>
 
-              {/* Medical Notice Box */}
-              <div className="p-3.5 bg-sanctuary-canvas rounded-xl border border-sanctuary-border text-sanctuary-cocoa text-[11px] leading-relaxed flex items-start gap-2.5">
-                <AlertTriangle className="w-4 h-4 text-bronze-700 shrink-0 mt-0.5" />
+              {/* Disclaimer Row (Borderless Warm Tint) */}
+              <div className="p-3.5 bg-sanctuary-canvas rounded-xl text-sanctuary-cocoa text-xs leading-relaxed flex items-start gap-2.5">
+                <AlertTriangle className="w-4 h-4 text-bronze-700 shrink-0 mt-0.5" aria-hidden="true" />
                 <div>
                   <span className="font-semibold text-sanctuary-espresso block mb-0.5">{t.disclaimerTitle}</span>
                   <p>{t.disclaimerText}</p>
                 </div>
               </div>
 
-              {/* Action Button Bridge */}
               <button
                 type="button"
                 onClick={handleApplyToBooking}
-                className="w-full bg-clay-600 hover:bg-clay-700 active:scale-[0.99] text-white font-semibold text-sm py-4 px-6 rounded-full shadow-sm hover:shadow-md transition-all flex items-center justify-center gap-2 group cursor-pointer"
+                className="w-full min-h-[48px] bg-clay-600 hover:bg-clay-700 active:scale-[0.99] text-white font-semibold text-sm py-3.5 px-6 rounded-full shadow-sm hover:shadow-md transition-all flex items-center justify-center gap-2 group cursor-pointer"
               >
+                <Calculator className="w-4 h-4 shrink-0" aria-hidden="true" />
                 <span>{t.ctaLockEstimate}</span>
-                <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" aria-hidden="true" />
               </button>
             </div>
           </div>

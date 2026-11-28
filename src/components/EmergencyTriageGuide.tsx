@@ -63,14 +63,13 @@ export const EmergencyTriageGuide: React.FC<EmergencyTriageGuideProps> = ({ curr
       className="scroll-mt-24 py-14 sm:py-16 lg:py-20 bg-sanctuary-surface border-b border-sanctuary-border"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Calm Soft-Tinted Emergency Command Panel (#F3E8DE) */}
         <div className="bg-sanctuary-command rounded-3xl p-7 sm:p-10 border border-sanctuary-border-strong shadow-sm">
-          {/* Header Row */}
+          {/* Header Row — Direct H2 + Emergency Voice Dispatch CTA */}
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8 pb-6 border-b border-sanctuary-border-strong">
             <div>
-              <div className="inline-flex items-center gap-2 bg-coral-50 text-coral-800 border border-coral-600 text-[11px] font-semibold px-3 py-1 rounded-full mb-3">
-                <ShieldAlert className="w-3.5 h-3.5 text-coral-600" />
-                <span>{isId ? 'PANDUAN PERTOLONGAN PERTAMA MEDIS' : 'VETERINARY FIRST-AID PROTOCOL'}</span>
+              <div className="inline-flex items-center gap-2 text-coral-800 text-xs font-bold mb-2">
+                <ShieldAlert className="w-4 h-4 text-coral-600" aria-hidden="true" />
+                <span>{isId ? 'Panduan Pertolongan Pertama Medis (24/7)' : '24/7 Veterinary First-Aid Protocol'}</span>
               </div>
               <h2 className="text-2xl sm:text-3xl lg:text-4xl font-heading font-bold tracking-tight text-sanctuary-espresso">
                 {isId ? 'Triase Darurat Sebelum Tiba di AlfaCare' : 'Emergency Triage Protocol En Route'}
@@ -84,30 +83,25 @@ export const EmergencyTriageGuide: React.FC<EmergencyTriageGuideProps> = ({ curr
 
             <a
               href="tel:+622155550199"
-              className="inline-flex items-center justify-center gap-2 bg-coral-600 hover:bg-coral-700 text-white font-semibold text-sm px-7 py-3.5 rounded-full shadow-sm hover:shadow-md transition shrink-0 active:scale-[0.99]"
+              className="min-h-[44px] inline-flex items-center justify-center gap-2 bg-coral-600 hover:bg-coral-700 text-white font-semibold text-sm px-7 py-3 rounded-full shadow-sm hover:shadow-md transition shrink-0 active:scale-[0.99]"
             >
-              <PhoneCall className="w-4 h-4" />
+              <PhoneCall className="w-4 h-4" aria-hidden="true" />
               <span>{isId ? 'Hubungi IGD (021) 5555-0199' : 'Call Emergency Hotline (021) 5555-0199'}</span>
             </a>
           </div>
 
-          {/* 4 Priority Triage Cards (Crisp White Cards on Soft Panel) */}
+          {/* 4 Priority Triage Cards (Clean Semantic Hierarchy without Redundant Sequence Numbers) */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
             {triageTips.map((tip, idx) => (
               <div
                 key={idx}
                 className="bg-sanctuary-surface rounded-2xl p-5 border border-sanctuary-border hover:border-sanctuary-border-strong transition space-y-3 shadow-sm"
               >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-[10px] font-bold uppercase tracking-wider bg-coral-50 text-coral-800 border border-coral-200 px-2.5 py-0.5 rounded-full">
-                    {tip.badge}
-                  </span>
-                  <span className="text-xs font-bold text-sanctuary-taupe font-mono tabular-nums">
-                    0{idx + 1}
-                  </span>
-                </div>
+                <span className="inline-block text-[11px] font-bold uppercase tracking-wider bg-coral-50 text-coral-800 border border-coral-200 px-3 py-1 rounded-full">
+                  {tip.badge}
+                </span>
                 <h3 className="font-heading font-bold text-base text-sanctuary-espresso">{tip.title}</h3>
-                <p className="text-xs text-sanctuary-cocoa leading-relaxed">{tip.desc}</p>
+                <p className="text-xs sm:text-sm text-sanctuary-cocoa leading-relaxed">{tip.desc}</p>
               </div>
             ))}
           </div>

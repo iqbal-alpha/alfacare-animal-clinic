@@ -1,10 +1,26 @@
 import type { Metadata } from 'next';
+import localFont from 'next/font/local';
 import './globals.css';
 
+const outfit = localFont({
+  src: './fonts/outfit-latin.woff2',
+  weight: '400 800',
+  variable: '--font-outfit',
+  display: 'swap',
+});
+
+const plusJakartaSans = localFont({
+  src: './fonts/plus-jakarta-sans-latin.woff2',
+  weight: '400 700',
+  variable: '--font-plus-jakarta',
+  display: 'swap',
+});
+
 export const metadata: Metadata = {
+  metadataBase: new URL('https://alfacare.co.id'),
   title: 'AlfaCare Animal Clinic Jakarta | Modern Veterinary & Emergency Lead Engine',
   description:
-    'Klinik hewan modern & IGD darurat di Jakarta Selatan. Fasilitas bedah steril ISO, laboratorium darah on-site 20 menit, dan dokter berizin resmi SIPDH. Booking mudah via WhatsApp.',
+    'Klinik hewan modern & IGD darurat 24 jam di Jakarta Selatan. Fasilitas bedah steril ISO, laboratorium darah on-site 20 menit, dan dokter berizin resmi SIPDH.',
   keywords: [
     'klinik hewan jakarta',
     'veterinary clinic jakarta',
@@ -19,14 +35,14 @@ export const metadata: Metadata = {
   openGraph: {
     title: 'AlfaCare Animal Clinic Jakarta | Compassionate Care & Medical Precision',
     description:
-      'Klinik hewan modern & IGD darurat di Jakarta. Hitung estimasi biaya transparan dan reservasi jadwal dokter tanpa antre.',
+      'Klinik hewan modern & IGD darurat 24 jam di Jakarta. Hitung estimasi biaya transparan dan reservasi jadwal dokter tanpa antre.',
     url: 'https://alfacare.co.id',
     siteName: 'AlfaCare Animal Clinic Jakarta',
     images: [
       {
-        url: 'https://images.unsplash.com/photo-1628009368231-7bb7cfcb0def?auto=format&fit=crop&w=1200&q=80',
+        url: '/hero/clinic-building.jpg',
         width: 1200,
-        height: 630,
+        height: 896,
         alt: 'AlfaCare Animal Clinic Jakarta',
       },
     ],
@@ -34,9 +50,7 @@ export const metadata: Metadata = {
     type: 'website',
   },
   icons: {
-    icon: [
-      { url: '/icon.svg', type: 'image/svg+xml' },
-    ],
+    icon: [{ url: '/icon.svg', type: 'image/svg+xml' }],
     shortcut: '/icon.svg',
     apple: '/icon.svg',
   },
@@ -51,7 +65,7 @@ export default function RootLayout({
     '@context': 'https://schema.org',
     '@type': 'VeterinaryCare',
     name: 'AlfaCare Animal Clinic',
-    image: 'https://images.unsplash.com/photo-1584824486509-112e4181ff6b?auto=format&fit=crop&w=1000&q=80',
+    image: '/hero/clinic-building.jpg',
     '@id': 'https://alfacare.co.id',
     url: 'https://alfacare.co.id',
     telephone: '+62-21-5555-0199',
@@ -76,19 +90,20 @@ export default function RootLayout({
         opens: '08:00',
         closes: '22:00',
       },
+      {
+        '@type': 'OpeningHoursSpecification',
+        dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
+        opens: '00:00',
+        closes: '23:59',
+        description: '24/7 Emergency Veterinary Unit & Oxygen ICU Boarding',
+      },
     ],
     medicalSpecialty: ['VeterinarySurgery', 'VeterinaryEmergencyMedicine', 'VeterinaryDentalCare'],
   };
 
   return (
-    <html lang="id" className="scroll-smooth">
+    <html lang="id" className={`scroll-smooth ${outfit.variable} ${plusJakartaSans.variable}`}>
       <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
-          rel="stylesheet"
-        />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}

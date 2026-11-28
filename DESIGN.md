@@ -29,7 +29,7 @@ All tokens are defined centrally in [`tailwind.config.ts`](./tailwind.config.ts)
 | `bg/surface-warm` | `#FAF1E8` | `sanctuary-apricot` (`--bg-surface-warm`) | Latar Hero, Booking, Footer & Total Estimasi | Base lembut dengan border `#EAE0D6` |
 | `ink/primary` | `#3D322C` | `sanctuary-espresso` (`--ink-primary`) | Seluruh heading, angka total, & teks utama | `#3D322C` di `#FBF9F6` (`11.82:1`) |
 | `ink/secondary` | `#6B5E56` | `sanctuary-cocoa` (`--ink-secondary`) | Paragraf, subcopy, metadata terbaca, & caption | `#6B5E56` di `#FFFFFF` (`6.25:1`) |
-| `ink/muted` | `#92857D` | `sanctuary-taupe` (`--ink-muted`) | Placeholder input & label dekoratif non-kritis | Gunakan `#6B5E56` untuk label kecil < 14px |
+| `ink/muted` | `#70635B` | `sanctuary-taupe` (`--ink-muted`) | Placeholder input & label langkah non-aktif | Kontras >= `5.21:1` WCAG AA di `#FAF1E8`, `#FBF9F6`, & `#FFFFFF` |
 | `border/subtle` | `#EAE0D6` | `sanctuary-border` (`--border-subtle`) | Garis pemisah section & border kartu default | Pemisah halus antar-surface hangat |
 | `border/strong` | `#D8C7B8` | `sanctuary-border-strong` (`--border-strong`) | Border input aktif, kartu fitur, & panel triase | Kontras tepi jelas untuk elemen interaktif |
 | `action/primary` | `#A85D3E` | `clay-600` (`--action-primary`) | Primary CTA (*Book Appointment*, *Submit*, *Lock Estimate*) | Teks `#FFFFFF` di `#A85D3E` (`4.88:1` AA) |
@@ -40,9 +40,9 @@ All tokens are defined centrally in [`tailwind.config.ts`](./tailwind.config.ts)
 | `accent/clinical-soft` | `#F7E8DF` | `clay-50` (`--accent-clinical-soft`) | Fill kartu layanan unggulan (*Surgery*, *ICU*) & tag `CLINIC` | Dipasangkan dengan border `#D8C7B8` |
 | `accent/trust` | `#7C5621` | `bronze-700` (`--accent-trust`) | Indikator *live standby* & teks badge pemulihan kasus | `#7C5621` di `#F6EFE2` (`5.72:1` AA+) |
 | `accent/trust-soft` | `#F6EFE2` | `bronze-50` (`--accent-trust-soft`) | Latar badge progres pemulihan (*21 Days Recovery*, dll.) | Bebas hijau dingin; menyatu di atas foto pasien |
-| `urgent/primary` | `#BF5B54` | `coral-600` (`--urgent-primary`) | Tombol utama IGD 24 Jam & bar darurat mobile | Gunakan `#B55049` hover (`4.82:1` AA) & teks bold/semibold |
-| `urgent/soft` | `#FBECEB` | `coral-50` (`--urgent-soft`) | Pill hotline Navbar, badge IGD, & kotak surcharge | Dipasangkan dengan `#943F3A` (`6.04:1` AA+) |
-| `urgent/text` | `#943F3A` | `coral-800` (`--urgent-text`) | Teks nomor darurat, badge prioritas triase, & alert IGD | Kontras aman di atas `#FBECEB` & `#FFFFFF` |
+| `urgent/primary` | `#B24942` | `coral-600` (`--urgent-primary`) | Tombol utama IGD 24 Jam & bar darurat mobile | Kontras `#FFFFFF` di `#B24942` (`5.11:1` AA), hover `#9A3B35` (`6.54:1`) |
+| `urgent/soft` | `#FBECEB` | `coral-50` (`--urgent-soft`) | Pill hotline Navbar, badge IGD, & kotak surcharge | Dipasangkan dengan `#88342E` (`6.97:1` AAA/AA+) |
+| `urgent/text` | `#88342E` | `coral-800` (`--urgent-text`) | Teks nomor darurat, badge prioritas triase, & alert IGD | Kontras aman di atas `#FBECEB` & `#FFFFFF` |
 | `panel/status` | `#F6EBE2` | `sanctuary-status` (`--panel-status`) | Top utility bar & header kartu `24h ER & Vet Standby` | Menggantikan bar hitam/navy lama yang terlalu berat |
 | `panel/command` | `#F3E8DE` | `sanctuary-command` (`--panel-command`) | Container *Emergency Triage Protocol* (Section 7) | Membingkai 4 kartu putih dengan tenang dan jelas |
 
