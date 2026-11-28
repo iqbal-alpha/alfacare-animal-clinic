@@ -2,210 +2,199 @@ const puppeteer = require('puppeteer');
 const path = require('path');
 const fs = require('fs');
 
-async function capture() {
-  const outputDir = path.join(__dirname, '..', 'docs', 'screenshots');
-  if (!fs.existsSync(outputDir)) {
-    fs.mkdirSync(outputDir, { recursive: true });
-  }
+const EDGE_PATH = 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe';
 
-  // Obsolete files cleanup
-  const obsoleteFiles = [
-    '01c-scroll-test-overlap.png',
-    '01b-hero-scrolled.png',
-    'bfs-both-test.png',
-    'dog-paw-debug.png',
-    'floodfill-paw-test.png',
-    'raw-paw-patch.png',
-  ];
-  for (const f of obsoleteFiles) {
-    const fullPath = path.join(outputDir, f);
-    if (fs.existsSync(fullPath)) {
-      fs.unlinkSync(fullPath);
-      console.log(`Cleaned up obsolete image: ${f}`);
-    }
+async function waitForAllImages(page) {
+  await page.evaluate(async () => {
+    const imgs = Array.from(document.querySelectorAll('img'));
+    await Promise.all(
+      imgs.map((img) => {
+        if (img.complete && img.naturalWidth > 0) return Promise.resolve();
+        return new Promise((resolve) => {
+          img.addEventListener('load', resolve, { once: true });
+          img.addEventListener('error', resolve, { once: true });
+          setTimeout(resolve, 6000);
+        });
+      })
+    );
+  });
+}
+
+async function switchLocale(page, code) {
+  await page.evaluate((targetCode) => {
+    const btn = Array.from(document.querySelectorAll('button')).find(
+      (b) => b.textContent && b.textContent.trim() === targetCode
+    );
+    if (btn) btn.click();
+  }, code);
+  await new Promise((r) => setTimeout(r, 600));
+}
+
+async function getHeroClip(page, width, maxHeight) {
+  return page.evaluate((w, maxH) => {
+    const header = document.querySelector('header');
+    const hero = document.querySelector('header + section') || document.querySelector('section');
+    const total = Math.ceil((header ? header.offsetHeight : 0) + (hero ? hero.offsetHeight : 0));
+    return {
+      x: 0,
+      y: 0,
+      width: w,
+      height: maxH ? Math.min(maxH, total) : total,
+    };
+  }, width, maxHeight);
+}
+
+async function capture() {
+  const rootDir = path.join(__dirname, '..');
+  const outputDir = path.join(rootDir, 'docs', 'screenshots');
+  const captureDir = path.join(rootDir, 'capture');
+  const withCapture = process.argv.includes('--with-capture') || process.env.CAPTURE_UPWORK === '1';
+
+  fs.mkdirSync(outputDir, { recursive: true });
+  if (withCapture) {
+    fs.mkdirSync(captureDir, { recursive: true });
   }
 
   const browser = await puppeteer.launch({
-    executablePath: 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',
+    executablePath: EDGE_PATH,
     headless: 'new',
     args: ['--no-sandbox', '--disable-setuid-sandbox', '--window-size=1440,1200'],
   });
 
-  const page = await browser.newPage();
-  await page.setViewport({ width: 1440, height: 1200, deviceScaleFactor: 1.5 });
+  try {
+    const page = await browser.newPage();
+    await page.setViewport({ width: 1440, height: 1200, deviceScaleFactor: 1.5 });
 
-  const targetUrl = process.env.APP_URL || 'http://localhost:3005';
-  console.log(`Navigating to ${targetUrl}...`);
-  await page.goto(targetUrl, { waitUntil: 'domcontentloaded', timeout: 60000 });
-  await new Promise((r) => setTimeout(r, 2000));
-  await page.evaluate(() => {
-    document.querySelectorAll('nextjs-portal').forEach((el) => el.remove());
-  });
-
-  // 1. Hero Showcase (Desktop Indonesian) - Exact boundary crop without leaking #services
-  console.log('Capturing 01-hero-showcase.png...');
-  const heroBounds = await page.evaluate(() => {
-    const header = document.querySelector('header');
-    const hero = document.querySelector('header + section') || document.querySelector('section');
-    const headerH = header ? header.offsetHeight : 0;
-    const heroH = hero ? hero.offsetHeight : 0;
-    return {
-      x: 0,
-      y: 0,
-      width: 1440,
-      height: Math.ceil(headerH + heroH),
-    };
-  });
-  await page.screenshot({
-    path: path.join(outputDir, '01-hero-showcase.png'),
-    clip: heroBounds,
-  });
-
-  // 1b. Hero English Version
-  console.log('Capturing 01-hero-english.png...');
-  const enButtons = await page.$$('button');
-  for (const btn of enButtons) {
-    const text = await page.evaluate((el) => el.textContent, btn);
-    if (text && text.trim() === 'EN') {
-      await btn.click();
-      break;
-    }
-  }
-  await new Promise((r) => setTimeout(r, 800));
-  const heroBoundsEn = await page.evaluate(() => {
-    const header = document.querySelector('header');
-    const hero = document.querySelector('header + section') || document.querySelector('section');
-    const headerH = header ? header.offsetHeight : 0;
-    const heroH = hero ? hero.offsetHeight : 0;
-    return {
-      x: 0,
-      y: 0,
-      width: 1440,
-      height: Math.ceil(headerH + heroH),
-    };
-  });
-  await page.screenshot({
-    path: path.join(outputDir, '01-hero-english.png'),
-    clip: heroBoundsEn,
-  });
-
-  // Switch back to ID
-  for (const btn of await page.$$('button')) {
-    const text = await page.evaluate((el) => el.textContent, btn);
-    if (text && text.trim() === 'ID') {
-      await btn.click();
-      break;
-    }
-  }
-  await new Promise((r) => setTimeout(r, 800));
-
-  // 1c. Hero Mobile Viewport
-  console.log('Capturing 01-hero-mobile.png...');
-  const mobilePage = await browser.newPage();
-  await mobilePage.setViewport({ width: 390, height: 844, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
-  await mobilePage.goto(targetUrl, { waitUntil: 'domcontentloaded', timeout: 60000 });
-  await new Promise((r) => setTimeout(r, 2000));
-  // Exact clip to mobile hero bottom so #services is never captured
-  const mobileHeroBounds = await mobilePage.evaluate(() => {
-    const header = document.querySelector('header');
-    const hero = document.querySelector('header + section') || document.querySelector('section');
-    const headerH = header ? header.offsetHeight : 0;
-    const heroH = hero ? hero.offsetHeight : 0;
-    return {
-      x: 0,
-      y: 0,
-      width: 390,
-      height: Math.min(844, Math.ceil(headerH + heroH)),
-    };
-  });
-  await mobilePage.screenshot({
-    path: path.join(outputDir, '01-hero-mobile.png'),
-    clip: mobileHeroBounds,
-  });
-  await mobilePage.close();
-
-  // Helper: hide sticky header, floating fixed elements, and next dev indicator
-  await page.evaluate(() => {
-    document.querySelectorAll('nextjs-portal').forEach((el) => el.remove());
-    const header = document.querySelector('header');
-    if (header) header.style.display = 'none';
-    const fixedBars = document.querySelectorAll('.fixed');
-    fixedBars.forEach((el) => (el.style.display = 'none'));
-  });
-
-  // 2. Services Section
-  console.log('Capturing 02-services-showcase.png...');
-  const servicesEl = await page.$('#services');
-  if (servicesEl) {
-    await servicesEl.scrollIntoView();
-    await new Promise((r) => setTimeout(r, 600));
-    await servicesEl.screenshot({ path: path.join(outputDir, '02-services-showcase.png') });
-  }
-
-  // 3. Pricing Estimator Section
-  console.log('Capturing 03-pricing-estimator.png...');
-  const estimatorEl = await page.$('#estimator');
-  if (estimatorEl) {
-    await estimatorEl.scrollIntoView();
-    await new Promise((r) => setTimeout(r, 600));
-    await estimatorEl.screenshot({ path: path.join(outputDir, '03-pricing-estimator.png') });
-  }
-
-  // 4. Multi-Step Booking Funnel
-  console.log('Capturing 04-booking-funnel.png...');
-  const bookingEl = await page.$('#booking');
-  if (bookingEl) {
-    await bookingEl.scrollIntoView();
-    // Fill in subtle sample text for lively showcase
+    const targetUrl = process.env.APP_URL || 'http://localhost:3005';
+    console.log(`Navigating to ${targetUrl}...`);
+    await page.goto(targetUrl, { waitUntil: 'networkidle0', timeout: 60000 });
+    await waitForAllImages(page);
+    await new Promise((r) => setTimeout(r, 800));
     await page.evaluate(() => {
-      const nameInput = document.querySelector('input[placeholder*="Milo"]');
-      if (nameInput) {
-        nameInput.value = 'Milo (Persian Cat)';
-        nameInput.dispatchEvent(new Event('input', { bubbles: true }));
-      }
+      document.querySelectorAll('nextjs-portal').forEach((el) => el.remove());
     });
-    await new Promise((r) => setTimeout(r, 600));
-    await bookingEl.screenshot({ path: path.join(outputDir, '04-booking-funnel.png') });
-  }
 
-  // 5. Case Studies Section
-  console.log('Capturing 05-clinical-case-studies.png...');
-  const casesEl = await page.$('#cases');
-  if (casesEl) {
-    await casesEl.scrollIntoView();
-    await new Promise((r) => setTimeout(r, 600));
-    await casesEl.screenshot({ path: path.join(outputDir, '05-clinical-case-studies.png') });
-  }
+    // 1. Hero Showcase (Desktop Indonesian)
+    console.log('Capturing 01-hero-showcase.png...');
+    await page.screenshot({
+      path: path.join(outputDir, '01-hero-showcase.png'),
+      clip: await getHeroClip(page, 1440),
+    });
 
-  // 6. Emergency Triage Section
-  console.log('Capturing 06-emergency-triage-guide.png...');
-  const triageEl = await page.$('#emergency');
-  if (triageEl) {
-    await triageEl.scrollIntoView();
-    await new Promise((r) => setTimeout(r, 600));
-    await triageEl.screenshot({ path: path.join(outputDir, '06-emergency-triage-guide.png') });
-  }
+    // 1b. Hero English Version
+    console.log('Capturing 01-hero-english.png...');
+    await switchLocale(page, 'EN');
+    await page.screenshot({
+      path: path.join(outputDir, '01-hero-english.png'),
+      clip: await getHeroClip(page, 1440),
+    });
 
-  // 7. Clinic Location Section
-  console.log('Capturing 07-clinic-location.png...');
-  const locationEl = await page.$('#location');
-  if (locationEl) {
-    await locationEl.scrollIntoView();
-    await new Promise((r) => setTimeout(r, 600));
-    await locationEl.screenshot({ path: path.join(outputDir, '07-clinic-location.png') });
-  }
+    // Optional: Refresh Upwork portfolio captures in capture/ (EN desktop framed with Navbar)
+    if (withCapture) {
+      console.log('Refreshing EN portfolio captures in capture/...');
+      await page.setViewport({ width: 1440, height: 1040, deviceScaleFactor: 1 });
+      await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+      await new Promise((r) => setTimeout(r, 500));
+      await page.screenshot({
+        path: path.join(captureDir, '01-hero-showcase.jpg'),
+        type: 'jpeg',
+        quality: 92,
+        clip: await getHeroClip(page, 1440),
+      });
 
-  // 8. Footer Section
-  console.log('Capturing 08-footer.png...');
-  const footerEl = await page.$('footer');
-  if (footerEl) {
-    await footerEl.scrollIntoView();
-    await new Promise((r) => setTimeout(r, 600));
-    await footerEl.screenshot({ path: path.join(outputDir, '08-footer.png') });
-  }
+      const portfolioShots = [
+        { selector: '#services', file: '02-clinical-services.jpg', height: 920 },
+        { selector: '#estimator', file: '03-cost-estimator.jpg', height: 960 },
+        { selector: '#booking', file: '04-booking-funnel.jpg', height: 1020 },
+        { selector: '#cases', file: '05-case-studies.jpg', height: 920 },
+      ];
+      for (const shot of portfolioShots) {
+        await page.setViewport({ width: 1440, height: shot.height, deviceScaleFactor: 1 });
+        await page.evaluate((sel) => {
+          document.querySelector(sel)?.scrollIntoView({ behavior: 'instant' });
+        }, shot.selector);
+        await waitForAllImages(page);
+        await new Promise((r) => setTimeout(r, 500));
+        await page.screenshot({
+          path: path.join(captureDir, shot.file),
+          type: 'jpeg',
+          quality: 92,
+        });
+      }
+      await page.setViewport({ width: 1440, height: 1200, deviceScaleFactor: 1.5 });
+      await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+    }
 
-  console.log('All screenshots refreshed cleanly with exact boundary cropping!');
-  await browser.close();
+    // Switch back to ID for section screenshots
+    await switchLocale(page, 'ID');
+
+    // 1c. Hero Mobile Viewport
+    console.log('Capturing 01-hero-mobile.png...');
+    const mobilePage = await browser.newPage();
+    await mobilePage.setViewport({
+      width: 390,
+      height: 844,
+      deviceScaleFactor: 2,
+      isMobile: true,
+      hasTouch: true,
+    });
+    await mobilePage.goto(targetUrl, { waitUntil: 'networkidle0', timeout: 60000 });
+    await waitForAllImages(mobilePage);
+    await new Promise((r) => setTimeout(r, 800));
+    await mobilePage.evaluate(() => {
+      document.querySelectorAll('nextjs-portal').forEach((el) => el.remove());
+    });
+    await mobilePage.screenshot({
+      path: path.join(outputDir, '01-hero-mobile.png'),
+      clip: await getHeroClip(mobilePage, 390, 844),
+    });
+    await mobilePage.close();
+
+    // Hide sticky header and floating fixed bar before per-section element captures
+    await page.evaluate(() => {
+      document.querySelectorAll('nextjs-portal').forEach((el) => el.remove());
+      const header = document.querySelector('header');
+      if (header) header.style.display = 'none';
+      document.querySelectorAll('.fixed').forEach((el) => {
+        el.style.display = 'none';
+      });
+    });
+
+    const sectionShots = [
+      { selector: '#services', file: '02-services-showcase.png' },
+      { selector: '#estimator', file: '03-pricing-estimator.png' },
+      { selector: '#booking', file: '04-booking-funnel.png', fillDemo: true },
+      { selector: '#cases', file: '05-clinical-case-studies.png' },
+      { selector: '#emergency', file: '06-emergency-triage-guide.png' },
+      { selector: '#location', file: '07-clinic-location.png' },
+      { selector: 'footer', file: '08-footer.png' },
+    ];
+
+    for (const shot of sectionShots) {
+      console.log(`Capturing ${shot.file}...`);
+      const el = await page.$(shot.selector);
+      if (!el) continue;
+      await page.evaluate((sel) => {
+        document.querySelector(sel)?.scrollIntoView({ behavior: 'instant' });
+      }, shot.selector);
+      if (shot.fillDemo) {
+        await page.evaluate(() => {
+          const nameInput = document.querySelector('input[placeholder*="Milo"]');
+          if (nameInput) {
+            nameInput.value = 'Milo (Persian Cat)';
+            nameInput.dispatchEvent(new Event('input', { bubbles: true }));
+          }
+        });
+      }
+      await waitForAllImages(page);
+      await new Promise((r) => setTimeout(r, 600));
+      await el.screenshot({ path: path.join(outputDir, shot.file) });
+    }
+
+    console.log('All screenshots refreshed cleanly.');
+  } finally {
+    await browser.close();
+  }
 }
 
 capture().catch((err) => {

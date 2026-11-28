@@ -278,7 +278,7 @@ export const CLINIC_SERVICES: ServiceItem[] = [
     nameEn: 'Broad-Spectrum Deworming Dose',
     descriptionId: 'Pemberian obat cacing Drontal/setara untuk eradikasi cacing usus.',
     descriptionEn: 'Doctor-administered broad-spectrum intestinal parasite treatment.',
-    basePriceIdr: 750000,
+    basePriceIdr: 75000,
     basePriceUsd: 5,
     appliesWeightMultiplier: false,
   },
@@ -421,3 +421,14 @@ export const CASE_STUDIES: CaseStudyItem[] = [
     rating: 5,
   },
 ];
+
+/** Local fallback imagery when external case study media is unreachable. */
+export function getCaseFallbackImage(
+  species: 'CAT' | 'DOG',
+  phase: 'before' | 'after' = 'after'
+): string {
+  if (phase === 'before') {
+    return '/hero/vet-video-thumb.jpg';
+  }
+  return species === 'CAT' ? '/hero/avatar-cat.jpg' : '/hero/avatar-dog.jpg';
+}

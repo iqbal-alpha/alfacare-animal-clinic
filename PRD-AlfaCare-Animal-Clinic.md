@@ -96,14 +96,15 @@ journey
 ```
 
 ### 3.2 Wireframe Hierarchy & Visual Layout Flow
-1. **Header Sticky:** Logo AlfaCare + Indikator Status ("Dokter Jaga Standby") + Navigasi Ringkas + Language Toggle (ID/EN) + Tombol Merah `Hotline Darurat`.
-2. **Hero Section:**
-   - H1: *"Pelayanan Medis Hewan Berstandar Tinggi & Penuh Kasih di Jakarta"* / *"Compassionate, State-of-the-Art Veterinary Care in Jakarta"*.
-   - Value Badges: *"Dokter Hewan Berizin (SIPDH)"*, *"Ruang Operasi Steril ISO"*, *"Laboratorium Darah On-Site"*.
-   - Dual CTA: Primary `[Jadwalkan Kunjungan]` (Smooth scroll ke Booking Form) & Secondary `[Hitung Estimasi Biaya]` (Scroll ke Estimator).
-3. **Persistent Mobile Bottom Bar (Mobile Only):**
-   - Baris mengambang di layar bawah smartphone dengan 2 tombol dominan: `[🚨 Darurat: Hubungi Kami]` (Merah Menyala) dan `[📅 Reservasi Online]` (Hijau/Biru Medis).
+> **Catatan Sistem Desain (Updated):** Spesifikasi visual, token warna, tipografi, dan aturan anti-overlap terkini dikunci di [DESIGN.md](file:///c:/Users/ASUS/Documents/Antigravity/%5BPORTO%5D/Animal-clinic/DESIGN.md) berdasarkan artboard final [design/alfacare-final-design.figcraft](file:///c:/Users/ASUS/Documents/Antigravity/%5BPORTO%5D/Animal-clinic/design/alfacare-final-design.figcraft) (*Warm Sanctuary*).
 
+1. **Header Sticky (`z-30`):** Top utility bar bernuansa lembut (`#F6EBE2`) dengan indikator status *Vet On Duty Standby* (`#7C5621`) dan hotline IGD (`#943F3A`); diikuti Navbar utama dengan logo terracotta hangat, 4 link navigasi ber-anchor `scroll-mt-24`, Language Toggle (`ID`/`EN`), CTA utama `[Book Appointment]` (`#A85D3E`), dan pill lembut `[24/7 Hotline]` (`#FBECEB`).
+2. **Hero Section (`Framed Sanctuary Card` Anti-Overlap):**
+   - **Kolom Kiri:** Eyebrow akreditasi, `H1` konversi tinggi 2 baris (*"Gentle Clinical Care for Your Beloved Pets"* / *"Perawatan Klinis Penuh Kasih untuk Anabul Anda"*), subcopy ringkas, dual CTA (`[Jadwalkan Kunjungan]` & `[Cek Estimasi Biaya]`), serta dock *Virtual Facility Tour* & social proof `480+ Healed`.
+   - **Kolom Kanan:** Kartu terbingkai (*Framed Sanctuary Card*) yang memisahkan status bar `24h ER & Vet Standby Active` di bagian atas secara fisik dari gambar hewan (`aspect-[880/610]`, tanpa negatif margin maupun tabrakan elemen).
+   - **Trust Strip:** Grid 4 kolom untuk badge *Dokter Berizin SIPDH*, *Bedah Steril ISO*, *Lab Instan 20 Menit*, dan *ICU Oksigen 24 Jam*.
+3. **Persistent Mobile Bottom Bar (Mobile Only, `z-40`):**
+   - Baris mengambang di layar bawah smartphone dengan 2 tombol kontras lembut namun tegas: `[24/7 ER Hotline]` (`#BF5B54`) dan `[Book Appointment]` (`#A85D3E`).
 ---
 
 ## 4. DETAILED FEATURE SPECIFICATIONS & USER STORIES
@@ -760,7 +761,7 @@ Pendekatan pengerjaan mengadopsi metodologi **Local-First & Mock-Driven Developm
 
 ### Tahap 1: Setup Proyek Lokal & Desain Sistem
 - Inisialisasi aplikasi Next.js 15 App Router, React 19, TypeScript, dan Tailwind CSS di lokal.
-- Setup palet warna medis premium AlfaCare (Navy, Emerald Trust, Urgent Red, Slate Light Gray) dan font Google (Outfit & Inter).
+- Setup palet warna medis **Warm Sanctuary** AlfaCare sesuai [DESIGN.md](file:///c:/Users/ASUS/Documents/Antigravity/%5BPORTO%5D/Animal-clinic/DESIGN.md) (Almond Cream `#FBF9F6`, Warm Oat `#F5EFE8`, Muted Terracotta `#A85D3E`, Warm Bronze `#7C5621`, Coral-Rose `#BF5B54`) dan font Google (`Outfit` & `Plus Jakarta Sans`).
 - Setup infrastruktur dwibahasa (ID & EN) dengan kamus dictionary lokal.
 
 ### Tahap 2: Pembangunan Frontend Dummy Interaktif Lengkap di Lokal (Mock-First)

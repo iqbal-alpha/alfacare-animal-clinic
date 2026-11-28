@@ -25,9 +25,32 @@ ehthumbs.db
 $RECYCLE.BIN/
 *.pem
 
-# AI Agents & IDE Customizations
+# AI Assistants, Agents & Generated Artifacts
 .agents/
+.agent/
+.claude/
+.cursor/
+.windsurf/
+.gemini/
+.codex/
+.kiro/
+.roo/
+.continue/
+.clinerules
+.cursorrules
+.windsurfrules
+.mcp.json
 skills-lock.json
+AGENTS.md
+CLAUDE.md
+GEMINI.md
+.aider*
+docs/superpowers/
+*.figcraft
+design/
+capture/
+tmp/
+temp/
 
 # IDE & Editor Configuration
 .vscode/

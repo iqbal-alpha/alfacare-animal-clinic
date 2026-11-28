@@ -7,7 +7,7 @@
 > **Pendekatan Alur:** *Local Frontend First* $\rightarrow$ *Supabase Database Integration* $\rightarrow$ *Push GitHub & Deploy Vercel*  
 > **Arsitektur:** Next.js 15 (App Router) + TypeScript + Tailwind CSS  
 > **Infrastruktur:** Local Dev $\rightarrow$ Supabase (PostgreSQL & Storage) $\rightarrow$ GitHub & Vercel  
-> **Dokumen Referensi:** [PRD-AlfaCare-Animal-Clinic.md](file:///c:/Users/ASUS/Documents/Antigravity/coba3/PRD-AlfaCare-Animal-Clinic.md)
+> **Dokumen Referensi:** [PRD-AlfaCare-Animal-Clinic.md](file:///c:/Users/ASUS/Documents/Antigravity/%5BPORTO%5D/Animal-clinic/PRD-AlfaCare-Animal-Clinic.md) · [DESIGN.md](file:///c:/Users/ASUS/Documents/Antigravity/%5BPORTO%5D/Animal-clinic/DESIGN.md) · [alfacare-final-design.figcraft](file:///c:/Users/ASUS/Documents/Antigravity/%5BPORTO%5D/Animal-clinic/design/alfacare-final-design.figcraft)
 
 ---
 
@@ -93,22 +93,22 @@
 *(Infrastruktur database PostgreSQL, Serverless API Routes, dan Notifikasi Email)*
 
 - [x] **3.1 Setup Project & Migrasi Database Supabase**
-  - [x] Panduan lengkap pembuatan project baru di dashboard Supabase ([supabase/README-SETUP.md](file:///c:/Users/ASUS/Documents/Antigravity/coba3/supabase/README-SETUP.md))
-  - [x] Skrip DDL skema database PostgreSQL lengkap ([supabase/migrations/20261011_init_schema.sql](file:///c:/Users/ASUS/Documents/Antigravity/coba3/supabase/migrations/20261011_init_schema.sql)) untuk tabel `owners`, `pets`, `bookings`, `case_studies`
+  - [x] Panduan lengkap pembuatan project baru di dashboard Supabase ([supabase/README-SETUP.md](file:///c:/Users/ASUS/Documents/Antigravity/%5BPORTO%5D/Animal-clinic/supabase/README-SETUP.md))
+  - [x] Skrip DDL skema database PostgreSQL lengkap ([supabase/migrations/20261011_init_schema.sql](file:///c:/Users/ASUS/Documents/Antigravity/%5BPORTO%5D/Animal-clinic/supabase/migrations/20261011_init_schema.sql)) untuk tabel `owners`, `pets`, `bookings`, `case_studies`
   - [x] Konfigurasi Row Level Security (RLS) policies untuk anon insert dan admin read/write
   - [x] Konfigurasi storage bucket publik `case-studies` untuk foto Before & After
-  - [x] Utilitas koneksi Supabase Browser & Server ([src/lib/supabaseClient.ts](file:///c:/Users/ASUS/Documents/Antigravity/coba3/src/lib/supabaseClient.ts) & [src/lib/supabaseServer.ts](file:///c:/Users/ASUS/Documents/Antigravity/coba3/src/lib/supabaseServer.ts))
+  - [x] Utilitas koneksi Supabase Browser & Server ([src/lib/supabaseClient.ts](file:///c:/Users/ASUS/Documents/Antigravity/%5BPORTO%5D/Animal-clinic/src/lib/supabaseClient.ts) & [src/lib/supabaseServer.ts](file:///c:/Users/ASUS/Documents/Antigravity/%5BPORTO%5D/Animal-clinic/src/lib/supabaseServer.ts))
 - [x] **3.2 Integrasi Form Booking ke Database Supabase**
-  - [x] Serverless Route Handler API: [src/app/api/booking/dispatch/route.ts](file:///c:/Users/ASUS/Documents/Antigravity/coba3/src/app/api/booking/dispatch/route.ts)
+  - [x] Serverless Route Handler API: [src/app/api/booking/dispatch/route.ts](file:///c:/Users/ASUS/Documents/Antigravity/%5BPORTO%5D/Animal-clinic/src/app/api/booking/dispatch/route.ts)
   - [x] Penyimpanan otomatis data transaksi ke tabel relasional `owners`, `pets`, dan `bookings`
-  - [x] Integrasi frontend di [src/components/MultiStepBooking.tsx](file:///c:/Users/ASUS/Documents/Antigravity/coba3/src/components/MultiStepBooking.tsx) dengan status loading spinner, pencegahan double-submit, dan error banner interaktif
+  - [x] Integrasi frontend di [src/components/MultiStepBooking.tsx](file:///c:/Users/ASUS/Documents/Antigravity/%5BPORTO%5D/Animal-clinic/src/components/MultiStepBooking.tsx) dengan status loading spinner, pencegahan double-submit, dan error banner interaktif
   - [x] Arsitektur *Graceful Fallback*: Otomatis beralih ke simulasi sukses jika kunci Supabase belum diisi di `.env.local`
 - [x] **3.3 Integrasi Case Studies Dinamis dari Supabase**
-  - [x] Script data benih klinis awal ([supabase/seed.sql](file:///c:/Users/ASUS/Documents/Antigravity/coba3/supabase/seed.sql))
-  - [x] Serverless Route Handler API: [src/app/api/cases/route.ts](file:///c:/Users/ASUS/Documents/Antigravity/coba3/src/app/api/cases/route.ts)
-  - [x] Komponen [src/components/CaseStudiesSection.tsx](file:///c:/Users/ASUS/Documents/Antigravity/coba3/src/components/CaseStudiesSection.tsx) otomatis sinkron dengan data Supabase dengan fallback data lokal instan
+  - [x] Script data benih klinis awal ([supabase/seed.sql](file:///c:/Users/ASUS/Documents/Antigravity/%5BPORTO%5D/Animal-clinic/supabase/seed.sql))
+  - [x] Serverless Route Handler API: [src/app/api/cases/route.ts](file:///c:/Users/ASUS/Documents/Antigravity/%5BPORTO%5D/Animal-clinic/src/app/api/cases/route.ts)
+  - [x] Komponen [src/components/CaseStudiesSection.tsx](file:///c:/Users/ASUS/Documents/Antigravity/%5BPORTO%5D/Animal-clinic/src/components/CaseStudiesSection.tsx) otomatis sinkron dengan data Supabase dengan fallback data lokal instan
 - [x] **3.4 Integrasi Email Notifikasi Otomatis**
-  - [x] Setup Resend service ([src/lib/emailNotifier.ts](file:///c:/Users/ASUS/Documents/Antigravity/coba3/src/lib/emailNotifier.ts)) untuk pengiriman email tiket konfirmasi HTML profesional ke pemilik hewan & alert lead ke tim operasional klinik
+  - [x] Setup Resend service ([src/lib/emailNotifier.ts](file:///c:/Users/ASUS/Documents/Antigravity/%5BPORTO%5D/Animal-clinic/src/lib/emailNotifier.ts)) untuk pengiriman email tiket konfirmasi HTML profesional ke pemilik hewan & alert lead ke tim operasional klinik
   - [x] Simulasi otomatis pengiriman email di log konsol jika `RESEND_API_KEY` belum diisi
 
 ---
@@ -129,3 +129,24 @@
   - [x] Verifikasi API `/api/cases` di Vercel membaca langsung data live dari Supabase Database (4 kasus terbitan)
   - [x] Verifikasi live booking dispatch `/api/booking/dispatch` berhasil menyimpan data transaksi ke PostgreSQL Supabase live (UUID: `1893d0e5-181b-4400-99bd-7c0952c3b9df`)
   - [x] Pengalihan otomatis WhatsApp Admin dengan kode tiket reservasi unik teruji lancar
+
+---
+
+### TAHAP 5: REDESIGN WARM SANCTUARY & ANTI-OVERLAP (FIGCRAFT -> CODE)
+*(Selaras dengan desain final `AlfaCare Final Design` di FigCraft Desktop)*
+
+- [x] **5.1 Eksplorasi & Finalisasi Desain di FigCraft Desktop**
+  - [x] Eksplorasi 3 opsi desain (`Option A`, `Option B`, `Option C`) dan iterasi sistem warna lembut tanpa blok gelap/pekat
+  - [x] Finalisasi hybrid **Layout Option A × Coloring Option B** (*Warm Sanctuary* bebas warna hijau dingin) di [design/alfacare-final-design.figcraft](file:///c:/Users/ASUS/Documents/Antigravity/%5BPORTO%5D/Animal-clinic/design/alfacare-final-design.figcraft)
+- [x] **5.2 Dokumentasi Design Brief (`DESIGN.md` & Sinkronisasi Dokumen)**
+  - [x] Penyusunan [DESIGN.md](file:///c:/Users/ASUS/Documents/Antigravity/%5BPORTO%5D/Animal-clinic/DESIGN.md) berisi 22 token warna, kontrak kontras WCAG, skala `z-index`, dan spesifikasi anti-overlap Hero & breakpoint
+  - [x] Sinkronisasi referensi visual di `PRD-AlfaCare-Animal-Clinic.md` dan `tasklist.md`
+- [x] **5.3 Konversi Desain FigCraft ke Frontend Next.js & Tailwind CSS v3.4**
+  - [x] Konfigurasi 22 design tokens di `tailwind.config.ts` & `src/app/globals.css`, serta harmonisasi `public/logo.svg` & `src/app/icon.svg`
+  - [x] Refactor `HeroSection.tsx` ke *Framed Sanctuary Card* (zero negative margin `-mb-[16.02%]`, zero tabrakan kartu `24h`)
+  - [x] Redesign warna & konsistensi layout di `Navbar.tsx`, `page.tsx`, `PricingEstimator.tsx`, `MultiStepBooking.tsx`, `BookingSuccessModal.tsx`, `CaseStudiesSection.tsx`, `CaseStudyDetailModal.tsx`, `EmergencyTriageGuide.tsx`, `ClinicLocationSection.tsx`, `FloatingEmergencyBar.tsx`, dan `Footer.tsx`
+  - [x] Bersihkan class non-Tailwind v3.4 (`w-13`, `h-18`, `w-8.5`, `shadow-xs`, `shadow-2xs`) dan tambahkan `scroll-mt-24` pada seluruh section anchor
+- [x] **5.4 Integrasi Backend Eksisting & Verifikasi End-to-End**
+  - [x] Audit integrasi `PricingEstimator` $\rightarrow$ `MultiStepBooking` (sinkronisasi IDR/USD) $\rightarrow$ `POST /api/booking/dispatch` (Supabase + Resend) $\rightarrow$ `BookingSuccessModal` (WhatsApp 1-klik) & `GET /api/cases`
+  - [x] Perbaiki bug minor (`ADD-WORM` IDR price di `mockData.ts`, alamat template di `emailNotifier.ts`, konsistensi translasi ID/EN)
+  - [x] Jalankan verifikasi `npx tsc --noEmit`, `npm run lint`, `npm run build`, uji API & visual screenshot Desktop `1440px` + Mobile `390px`
