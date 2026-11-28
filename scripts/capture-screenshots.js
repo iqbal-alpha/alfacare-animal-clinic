@@ -8,13 +8,17 @@ async function waitForAllImages(page) {
   await page.evaluate(async () => {
     const imgs = Array.from(document.querySelectorAll('img'));
     await Promise.all(
-      imgs.map((img) => {
-        if (img.complete && img.naturalWidth > 0) return Promise.resolve();
-        return new Promise((resolve) => {
-          img.addEventListener('load', resolve, { once: true });
-          img.addEventListener('error', resolve, { once: true });
-          setTimeout(resolve, 6000);
-        });
+      imgs.map(async (img) => {
+        if (!img.complete || img.naturalWidth === 0) {
+          await new Promise((resolve) => {
+            img.addEventListener('load', resolve, { once: true });
+            img.addEventListener('error', resolve, { once: true });
+            setTimeout(resolve, 6000);
+          });
+        }
+        if (img.decode) {
+          await img.decode().catch(() => {});
+        }
       })
     );
   });
@@ -58,7 +62,7 @@ async function capture() {
   const browser = await puppeteer.launch({
     executablePath: EDGE_PATH,
     headless: 'new',
-    args: ['--no-sandbox', '--disable-setuid-sandbox', '--window-size=1440,1200'],
+    args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-gpu', '--window-size=1440,1200'],
   });
 
   try {
@@ -74,18 +78,13 @@ async function capture() {
       document.querySelectorAll('nextjs-portal').forEach((el) => el.remove());
     });
 
-    // 1. Hero Showcase (Desktop Indonesian)
+    // Switch page to English for all documentation and portfolio captures
+    await switchLocale(page, 'EN');
+
+    // 1. Hero Showcase (Desktop English)
     console.log('Capturing 01-hero-showcase.png...');
     await page.screenshot({
       path: path.join(outputDir, '01-hero-showcase.png'),
-      clip: await getHeroClip(page, 1440),
-    });
-
-    // 1b. Hero English Version
-    console.log('Capturing 01-hero-english.png...');
-    await switchLocale(page, 'EN');
-    await page.screenshot({
-      path: path.join(outputDir, '01-hero-english.png'),
       clip: await getHeroClip(page, 1440),
     });
 
@@ -125,10 +124,7 @@ async function capture() {
       await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
     }
 
-    // Switch back to ID for section screenshots
-    await switchLocale(page, 'ID');
-
-    // 1c. Hero Mobile Viewport
+    // 1b. Hero Mobile Viewport (English)
     console.log('Capturing 01-hero-mobile.png...');
     const mobilePage = await browser.newPage();
     await mobilePage.setViewport({
@@ -139,8 +135,9 @@ async function capture() {
       hasTouch: true,
     });
     await mobilePage.goto(targetUrl, { waitUntil: 'networkidle0', timeout: 60000 });
+    await switchLocale(mobilePage, 'EN');
     await waitForAllImages(mobilePage);
-    await new Promise((r) => setTimeout(r, 800));
+    await new Promise((r) => setTimeout(r, 600));
     await mobilePage.evaluate(() => {
       document.querySelectorAll('nextjs-portal').forEach((el) => el.remove());
     });

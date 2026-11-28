@@ -24,13 +24,12 @@ AlfaCare Animal Clinic is a production-grade veterinary hospital web application
 ## Visual Showcase
 
 ### Hero Showcase and Duty Telemetry
-Framed Sanctuary layout pairing live doctor-on-duty status, PDHI/SIPDH accreditation credentials, direct booking CTAs, virtual facility tour trigger, and isolated pet stage imagery.
+Framed Sanctuary layout pairing live doctor-on-duty status, PDHI/SIPDH accreditation credentials, direct booking CTAs, virtual facility tour trigger, and isolated pet stage imagery across desktop and mobile viewports.
+
 ![Hero Showcase](./docs/screenshots/01-hero-showcase.png)
 
 <div align="center">
-  <img src="./docs/screenshots/01-hero-mobile.png" alt="Mobile Experience" width="32%" />
-  &nbsp;&nbsp;
-  <img src="./docs/screenshots/01-hero-english.png" alt="Bilingual English Mode" width="64%" />
+  <img src="./docs/screenshots/01-hero-mobile.png" alt="Mobile Hero Showcase" width="320" />
 </div>
 
 ---
