@@ -143,6 +143,16 @@ export const Footer: React.FC<FooterProps> = ({ currentLocale }) => {
             <span>{t.pdpNotice}</span>
           </p>
         </div>
+        <div className="mt-3 flex justify-center sm:justify-end">
+          <a
+            href="https://alfa-studio.web.id"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-[10px] tracking-wide text-sanctuary-cocoa/35 hover:text-sanctuary-cocoa/70 transition-colors"
+          >
+            alfa-studio.web.id
+          </a>
+        </div>
       </div>
     </footer>
   );

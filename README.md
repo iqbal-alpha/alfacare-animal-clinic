@@ -233,3 +233,5 @@ APP_URL=http://localhost:3000 node scripts/capture-screenshots.js
 ## License
 
 This project is licensed under the MIT License.
+
+<p align="right"><sub><sub><a href="https://alfa-studio.web.id">alfa-studio.web.id</a></sub></sub></p>
